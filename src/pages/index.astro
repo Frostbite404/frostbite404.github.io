@@ -1,0 +1,334 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import WriteupCard from '../components/WriteupCard.astro';
+import ContactForm from '../components/ContactForm.astro';
+import SocialLinks from '../components/SocialLinks.astro';
+import { site } from '../data/site';
+import { categories } from '../data/categories';
+import { roadmap } from '../data/roadmap';
+import { getWriteups } from '../lib/content';
+
+const writeups = await getWriteups();
+const featured = [
+  ...writeups.filter((entry) => entry.data.featured),
+  ...writeups.filter((entry) => !entry.data.featured),
+].slice(0, 3);
+const writeupCount = writeups.length;
+
+const facts = [
+  { value: '20+', label: 'live VAPT engagements' },
+  { value: 'CEH / CND', label: 'EC-Council certified' },
+  { value: 'BSCP', label: 'in progress' },
+  { value: 'Black Hat Asia', label: '13th place CTF' },
+  { value: 'KPMG CTF', label: '730/730 perfect score' },
+];
+
+const achievements = [
+  'Black Hat Asia CTF - 13th place',
+  'OPSWAT CIDX CTF - Winner, critical infrastructure challenge',
+  'KPMG CTF - 730/730 perfect score',
+  'AceHack 3.0 CTF - 1st Runner-Up',
+  'PlayCTF - 6th of 700+ players (Oct 2026)',
+  'TryHackMe - Top 1% globally of 4M+ users',
+];
+
+const projects = [
+  {
+    name: 'JSCrawl',
+    description:
+      'Python CLI that crawls web applications, extracts external, inline and dynamically loaded JavaScript, and detects secrets with 105 patterns and entropy scoring.',
+  },
+  {
+    name: 'ProbeForge',
+    description:
+      'Python recon scanner chaining RustScan, Nmap and NSE scripts to automate port, service and vulnerability enumeration.',
+    href: 'https://github.com/Frostbite404/ProbeForge',
+  },
+];
+---
+
+<BaseLayout>
+  <div class="container">
+    <section class="hero">
+      <div class="hero-grid">
+        <div>
+          <p class="eyebrow">{site.role}</p>
+          <h1 class="hero-title">
+            <span class="alias">{site.alias}</span>
+            {site.name}
+          </h1>
+          <p class="hero-lead">
+            I test web applications, Windows domains, and cloud environments, then write up
+            exactly how each issue works. This is my public working record: reproducible
+            notes and walkthroughs from VAPT engagements, PortSwigger, TryHackMe, CTF competitions, GOAD, and cloud security study.
+          </p>
+          <div class="hero-actions">
+            <a class="btn btn-primary" href="/work">View my work</a>
+            <a class="btn btn-ghost" href="/resume.pdf" target="_blank" rel="noopener">Download resume</a>
+            <a class="btn btn-ghost" href={`mailto:${site.email}`}>Email me</a>
+          </div>
+          <div class="hero-meta">
+            <span><span class="dot" aria-hidden="true"></span>Open to offensive security roles</span>
+              <span>CEH / CND certified</span>
+            <span>Web - AD - Cloud - Automotive</span>
+          </div>
+        </div>
+        <aside class="profile-card" aria-label="Profile summary">
+          <div class="bar" aria-hidden="true"><span></span><span></span><span></span></div>
+          <div class="profile-body">
+            <div><span class="k">$ </span><span class="hl">whoami</span></div>
+            <div><span class="v">{site.alias.toLowerCase()} · {site.name.toLowerCase()}</span></div>
+            <br />
+            <div><span class="k">$ </span><span class="hl">cat focus.txt</span></div>
+            {categories.map((category) => (
+              <div><span class="v">- {category.shortName.toLowerCase()}</span></div>
+            ))}
+            <br />
+            <div><span class="k">$ </span><span class="hl">cat status</span></div>
+            <div><span class="v">open to internships and roles</span></div>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <section class="facts-strip" aria-label="Quick facts">
+      {facts.map((fact) => (
+        <div class="fact">
+          <span class="fact-value">{fact.value}</span>
+          <span class="fact-label">{fact.label}</span>
+        </div>
+      ))}
+    </section>
+
+    <section class="section" id="about">
+      <div class="about-grid">
+        <div class="about-copy">
+          <h2>About</h2>
+          <p>
+            I'm <strong>Ayush Kumar Jha</strong> (<strong>Frostbite666</strong>), an offensive
+            security practitioner with eight months of VAPT experience across <strong>20+ live web
+            application and network penetration tests</strong>. I test against OWASP WSTG and PTES,
+            write CVSS-rated client reports, and build Python tooling to extend manual testing.
+          </p>
+          <p>
+            I hold the <strong>Certified Ethical Hacker (CEH)</strong> and <strong>Certified Network
+            Defender (CND)</strong> certifications and am working toward the <strong>Burp Suite
+            Certified Practitioner (BSCP)</strong>. I'm building a public Active Directory and cloud
+            portfolio: from the GOAD-Mini lab to the full GOAD Light walkthrough, plus cloud identity
+            and security notes from SEC510.
+          </p>
+          <p class="muted">
+            B.Tech, Computer Science and Engineering (Cyber Security), JECRC University - 2023 to 2027.
+            Cyber Security Lead, GDSC JECRC; Co-Lead, OWASP JECRC Chapter.
+          </p>
+        </div>
+        <div class="focus-list">
+          <div class="focus-item">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="12" cy="12" r="9"></circle>
+              <path d="M3 12h18M12 3a15 15 0 0 1 0 18M12 3a15 15 0 0 0 0 18"></path>
+            </svg>
+            <div>
+              <h3>Web Application</h3>
+              <p>Injection, SSRF, auth flows, request smuggling, cache and business-logic flaws.</p>
+            </div>
+          </div>
+          <div class="focus-item">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <rect x="3" y="3" width="7" height="7" rx="1.5"></rect>
+              <rect x="14" y="14" width="7" height="7" rx="1.5"></rect>
+              <rect x="14" y="3" width="7" height="7" rx="1.5"></rect>
+              <path d="M10 6.5h4M6.5 10v4a3 3 0 0 0 3 3H14"></path>
+            </svg>
+            <div>
+              <h3>Active Directory</h3>
+              <p>Kerberos abuse, ACL attack paths and lateral movement from GOAD-Mini and GOAD Light.</p>
+            </div>
+          </div>
+          <div class="focus-item">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M17.5 19a4.5 4.5 0 0 0 .4-8.98A6 6 0 0 0 6.3 9.6 4 4 0 0 0 6 19h11.5z"></path>
+            </svg>
+            <div>
+              <h3>Cloud Security</h3>
+              <p>IAM, cloud networking, data protection and CSPM, starting with SEC510 notes.</p>
+            </div>
+          </div>
+          <div class="focus-item">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M5 11l1.6-4.2A2 2 0 0 1 8.5 5.5h7a2 2 0 0 1 1.9 1.3L19 11"></path>
+              <path d="M4 11h16a1 1 0 0 1 1 1v4h-2"></path>
+              <path d="M3 16v-4a1 1 0 0 1 1-1"></path>
+              <circle cx="7.5" cy="16" r="1.8"></circle>
+              <circle cx="16.5" cy="16" r="1.8"></circle>
+              <path d="M9.5 16h5"></path>
+            </svg>
+            <div>
+              <h3>Automotive Security</h3>
+              <p>CAN bus fundamentals, frame analysis, and replay/injection on bench hardware.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="methodology">
+      <div class="section-head">
+        <div>
+          <h2>How I work</h2>
+          <p>A repeatable process refined in labs and real assessments - not ad-hoc tool running.</p>
+        </div>
+      </div>
+      <div class="steps">
+        <div class="step">
+          <h3>Recon and mapping</h3>
+          <p>Enumerate assets, resolve live hosts, and build an attack-surface inventory before touching anything.</p>
+        </div>
+        <div class="step">
+          <h3>Hypothesis-driven testing</h3>
+          <p>Each endpoint gets a specific vulnerability hypothesis based on its role, stack, and data flow.</p>
+        </div>
+        <div class="step">
+          <h3>Prove the impact</h3>
+          <p>No theoretical findings. Every issue is validated with a reproducible proof that demonstrates real impact.</p>
+        </div>
+        <div class="step">
+          <h3>Report clearly</h3>
+          <p>Root cause, impact, and remediation in plain language - plus a checklist so the team can retest.</p>
+        </div>
+      </div>
+    </section>
+
+    {featured.length > 0 && (
+      <section class="section" id="work">
+        <div class="section-head">
+          <div>
+            <h2>Selected work</h2>
+            <p>{writeupCount} notes across web, Active Directory, cloud, TryHackMe, CTF, and automotive security.</p>
+          </div>
+          <a class="btn btn-small btn-ghost" href="/work">All work</a>
+        </div>
+        <div class="card-grid">
+          {featured.map((entry) => <WriteupCard entry={entry} showCategory />)}
+        </div>
+      </section>
+    )}
+
+    <section class="section" id="now">
+      <div class="section-head">
+        <div>
+          <h2>Currently working on</h2>
+          <p>Public lab tracks: what I am building, breaking, and learning right now.</p>
+        </div>
+        <a class="btn btn-small btn-ghost" href="/labs">All labs</a>
+      </div>
+      <div class="card-grid two">
+        {roadmap.map((track) => {
+          const done = track.outline.filter((item) => item.done).length;
+          return (
+            <a class="category-card" href={`/labs/${track.slug}`}>
+              <div class="card-meta">
+                <span class="badge">In progress</span>
+                <span>{done}/{track.outline.length} outline items</span>
+              </div>
+              <h3>{track.title}</h3>
+              <p>{track.summary}</p>
+              <div class="category-footer">
+                <span>View lab track</span>
+                <span class="arrow" aria-hidden="true">→</span>
+              </div>
+            </a>
+          );
+        })}
+      </div>
+    </section>
+
+    <section class="section" id="experience">
+      <div class="section-head">
+        <div>
+          <h2>Experience and recognition</h2>
+          <p>Assessment work, certifications, competition results, and tooling.</p>
+        </div>
+      </div>
+      <div class="recognition-grid">
+        <article class="recognition-card">
+          <p class="eyebrow">Experience</p>
+          <h3>VAPT Trainee - CyberSmithSecure</h3>
+          <p class="muted">Sep 2025 to Apr 2026</p>
+          <p>
+            Performed 20+ web application and network penetration tests on live client projects,
+            testing against OWASP WSTG and PTES. Identified SQL injection, IDOR, broken access
+            control, business logic flaws and SSRF, rated findings with CVSS v3.1, and authored
+            client-facing reports with proof-of-concept evidence and remediation guidance.
+          </p>
+          <div class="tag-row">
+            <span class="tag">Burp Suite</span>
+            <span class="tag">Caido</span>
+            <span class="tag">Nessus</span>
+            <span class="tag">Nmap</span>
+            <span class="tag">sqlmap</span>
+            <span class="tag">Metasploit</span>
+          </div>
+        </article>
+        <article class="recognition-card">
+          <p class="eyebrow">Certifications</p>
+          <ul class="plain-list">
+            <li><strong>Certified Ethical Hacker (CEH)</strong> - EC-Council</li>
+            <li><strong>Certified Network Defender (CND)</strong> - EC-Council</li>
+            <li><strong>Burp Suite Certified Practitioner (BSCP)</strong> - in progress, PortSwigger Academy</li>
+          </ul>
+        </article>
+        <article class="recognition-card">
+          <p class="eyebrow">CTF results</p>
+          <ul class="plain-list">
+            {achievements.map((achievement) => <li>{achievement}</li>)}
+          </ul>
+        </article>
+        <article class="recognition-card">
+          <p class="eyebrow">Projects and labs</p>
+          <ul class="plain-list">
+            {projects.map((project) => (
+              <li>
+                {project.href ? (
+                  <a href={project.href} target="_blank" rel="noopener noreferrer"><strong>{project.name}</strong></a>
+                ) : (
+                  <strong>{project.name}</strong>
+                )}
+                {' - '}
+                {project.description}
+              </li>
+            ))}
+            <li>
+              <strong>Enterprise Active Directory Attack Lab</strong> - deployed GOAD-Mini (Windows Server 2022 domain, Metasploitable2, Cronos, pfSense); practiced Kerberoasting, Pass-the-Hash, ACL abuse and privilege escalation, mapping attack paths with BloodHound and Impacket.
+            </li>
+          </ul>
+        </article>
+      </div>
+    </section>
+
+    <section class="contact" id="contact">
+      <div class="contact-grid">
+        <div>
+          <h2>Get in touch</h2>
+          <p class="lead">
+            Open to offensive security internships and roles. Email is the fastest way to reach me.
+          </p>
+          <a class="contact-email" href={`mailto:${site.email}`}>{site.email}</a>
+          <SocialLinks />
+        </div>
+        {site.web3formsKey ? (
+          <ContactForm />
+        ) : (
+          <div class="contact-direct">
+            <p class="eyebrow">Direct contact</p>
+            <h3>Have a role or a question?</h3>
+            <p class="muted">
+              Send an email with the role, team, or question and a good time to talk. I will get back to you.
+            </p>
+            <a class="btn btn-primary" href={`mailto:${site.email}`}>Send an email</a>
+          </div>
+        )}
+      </div>
+    </section>
+  </div>
+</BaseLayout>

@@ -1,0 +1,52 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { roadmap } from '../../data/roadmap';
+import { getWriteups } from '../../lib/content';
+
+const writeups = await getWriteups();
+const countFor = (slug: string) => writeups.filter((entry) => entry.data.series === slug).length;
+---
+
+<BaseLayout
+  title="Labs"
+  description="Active lab tracks and ongoing security research: the GOAD Light Active Directory walkthrough and Cloud Security notes."
+>
+  <div class="container">
+    <div class="page-head">
+      <nav class="breadcrumbs" aria-label="Breadcrumb">
+        <a href="/work">Work</a>
+        <span class="sep">/</span>
+        <span>Labs</span>
+      </nav>
+      <p class="eyebrow">Labs</p>
+      <h1>Lab tracks and current focus</h1>
+      <p>
+        Deep-dive lab work in progress. Each track has an outline, published notes where they
+        exist, and notes on what I learned along the way.
+      </p>
+    </div>
+
+    <section class="section" style="padding-top: 32px;">
+      <div class="card-grid two">
+        {roadmap.map((track) => {
+          const done = track.outline.filter((item) => item.done).length;
+          const published = countFor(track.slug);
+          return (
+            <a class="category-card" href={`/labs/${track.slug}`}>
+              <div class="card-meta">
+                <span class="badge">In progress</span>
+                <span>{done}/{track.outline.length} outline items - {published} notes</span>
+              </div>
+              <h2>{track.title}</h2>
+              <p>{track.summary}</p>
+              <div class="category-footer">
+                <span>Open lab track</span>
+                <span class="arrow" aria-hidden="true">→</span>
+              </div>
+            </a>
+          );
+        })}
+      </div>
+    </section>
+  </div>
+</BaseLayout>

@@ -1,0 +1,113 @@
+---
+import { render } from 'astro:content';
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import { categoryBySlug } from '../../../data/categories';
+import {
+  categoryFromId,
+  formatDate,
+  getWriteups,
+  readingTime,
+  slugFromId,
+  writeupUrl,
+  type Writeup,
+} from '../../../lib/content';
+
+export async function getStaticPaths() {
+  const entries = await getWriteups();
+  return entries
+    .map((entry) => {
+      const [category, ...rest] = entry.id.split('/');
+      return {
+        params: { category, slug: rest.join('/') },
+        props: { entry },
+      };
+    })
+    .filter((path) => path.params.slug);
+}
+
+interface Props {
+  entry: Writeup;
+}
+
+const { entry } = Astro.props;
+const { Content, headings } = await render(entry);
+const category = categoryBySlug[categoryFromId(entry)];
+const minutes = readingTime(entry);
+
+const categoryEntries = (await getWriteups()).filter(
+  (candidate) => categoryFromId(candidate) === category.slug
+);
+const index = categoryEntries.findIndex((candidate) => candidate.id === entry.id);
+const newer = index > 0 ? categoryEntries[index - 1] : undefined;
+const older = index >= 0 && index < categoryEntries.length - 1 ? categoryEntries[index + 1] : undefined;
+
+const toc = headings.filter((heading) => heading.depth === 2 || heading.depth === 3);
+---
+
+<BaseLayout title={entry.data.title} description={entry.data.description}>
+  <div class="container">
+    <div class="writeup-layout">
+      <article>
+        <nav class="breadcrumbs" aria-label="Breadcrumb">
+          <a href="/work">Work</a>
+          <span class="sep">/</span>
+          <a href={`/work/${category.slug}`}>{category.name}</a>
+          <span class="sep">/</span>
+          <span>{entry.data.title}</span>
+        </nav>
+
+        <header class="writeup-header">
+          <h1>{entry.data.title}</h1>
+          <p class="description">{entry.data.description}</p>
+          <div class="writeup-meta">
+            <span>{formatDate(entry.data.date)}</span>
+            <span>{minutes} min read</span>
+            {entry.data.tags.length > 0 && (
+              <div class="tag-row">
+                {entry.data.tags.map((tag) => <span class="tag">{tag}</span>)}
+              </div>
+            )}
+          </div>
+        </header>
+
+        <div class="prose">
+          <Content />
+        </div>
+
+        {(newer || older) && (
+          <nav class="post-nav" aria-label="More notes">
+            {newer ? (
+              <a href={writeupUrl(newer)}>
+                <span class="label">← Newer</span>
+                <span>{newer.data.title}</span>
+              </a>
+            ) : (
+              <span></span>
+            )}
+            {older ? (
+              <a class="next" href={writeupUrl(older)}>
+                <span class="label">Older →</span>
+                <span>{older.data.title}</span>
+              </a>
+            ) : (
+              <span></span>
+            )}
+          </nav>
+        )}
+      </article>
+
+      {toc.length > 0 && (
+        <aside class="toc" aria-label="Table of contents">
+          <strong>On this page</strong>
+          <ul>
+            {toc.map((heading) => (
+              <li class={`depth-${heading.depth}`}>
+                <a href={`#${heading.slug}`}>{heading.text}</a>
+              </li>
+            ))}
+          </ul>
+        </aside>
+      )}
+    </div>
+  </div>
+</BaseLayout>

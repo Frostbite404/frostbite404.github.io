@@ -1,0 +1,75 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import WriteupCard from '../../components/WriteupCard.astro';
+import { categoryBySlug } from '../../data/categories';
+import { roadmap } from '../../data/roadmap';
+import { getWriteups } from '../../lib/content';
+
+export async function getStaticPaths() {
+  return roadmap.map((track) => ({
+    params: { slug: track.slug },
+    props: { track },
+  }));
+}
+
+const { track } = Astro.props;
+const category = categoryBySlug[track.category];
+const related = (await getWriteups()).filter((entry) => entry.data.series === track.slug);
+const done = track.outline.filter((item) => item.done).length;
+---
+
+<BaseLayout title={track.title} description={track.summary}>
+  <div class="container">
+    <div class="page-head">
+      <nav class="breadcrumbs" aria-label="Breadcrumb">
+        <a href="/labs">Labs</a>
+        <span class="sep">/</span>
+        <span>{track.title}</span>
+      </nav>
+      <p class="eyebrow">{category.name} lab track</p>
+      <h1>{track.title}</h1>
+      <p>{track.summary}</p>
+      <div class="lab-meta">
+        <span class="badge">In progress</span>
+        <span>{done} of {track.outline.length} outline items covered</span>
+        <span>{related.length} published notes</span>
+      </div>
+    </div>
+
+    <section class="section" id="outline" style="padding-top: 32px;">
+      <div class="section-head">
+        <div>
+          <h2>Walkthrough outline</h2>
+          <p>This outline fills in as I work through the lab and publish each part.</p>
+        </div>
+      </div>
+      <ol class="outline-list">
+        {track.outline.map((item, index) => (
+          <li class={`outline-item ${item.done ? 'done' : ''}`}>
+            <span class="outline-index">{String(index + 1).padStart(2, '0')}</span>
+            <span class="outline-title">{item.title}</span>
+            <span class="outline-state">{item.done ? 'Written' : 'In progress'}</span>
+          </li>
+        ))}
+      </ol>
+    </section>
+
+    <section class="section" id="writeups">
+      <div class="section-head">
+        <div>
+          <h2>Published notes</h2>
+          <p>Articles in this track appear here automatically when they carry the series tag.</p>
+        </div>
+      </div>
+      {related.length > 0 ? (
+        <div class="card-grid">
+          {related.map((entry) => <WriteupCard entry={entry} />)}
+        </div>
+      ) : (
+        <p class="muted">
+          No notes published for this track yet. The outline above shows what is coming as the lab work is written up.
+        </p>
+      )}
+    </section>
+  </div>
+</BaseLayout>

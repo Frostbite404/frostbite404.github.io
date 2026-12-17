@@ -1,0 +1,68 @@
+---
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import WriteupCard from '../../../components/WriteupCard.astro';
+import { categories } from '../../../data/categories';
+import { roadmap } from '../../../data/roadmap';
+import { categoryFromId, getWriteups } from '../../../lib/content';
+
+export async function getStaticPaths() {
+  return categories.map((category) => ({
+    params: { category: category.slug },
+    props: { category },
+  }));
+}
+
+const { category } = Astro.props;
+const writeups = (await getWriteups()).filter((entry) => categoryFromId(entry) === category.slug);
+const tracks = roadmap.filter((track) => track.category === category.slug);
+---
+
+<BaseLayout title={category.name} description={category.description}>
+  <div class="container">
+    <div class="page-head">
+      <nav class="breadcrumbs" aria-label="Breadcrumb">
+        <a href="/work">Work</a>
+        <span class="sep">/</span>
+        <span>{category.name}</span>
+      </nav>
+      <h1>{category.name}</h1>
+      <p>{category.description}</p>
+    </div>
+
+    <section class="section" style="padding-top: 32px;">
+      {writeups.length > 0 ? (
+        <div class="card-grid">
+          {writeups.map((entry) => <WriteupCard entry={entry} />)}
+        </div>
+      ) : (
+        <p class="muted">Notes for this category are coming soon. Follow the lab track below for the full outline.</p>
+      )}
+    </section>
+
+    {tracks.length > 0 && (
+      <section class="section" id="in-progress">
+        <div class="section-head">
+          <div>
+            <h2>In progress</h2>
+            <p>Ongoing lab tracks in this category.</p>
+          </div>
+        </div>
+        <div class="roadmap-panel-list">
+          {tracks.map((track) => (
+            <a class="roadmap-panel" href={`/labs/${track.slug}`}>
+              <div>
+                <div class="card-meta">
+                  <span class="badge">In progress</span>
+                  <span>{track.outline.filter((item) => item.done).length}/{track.outline.length} outline items</span>
+                </div>
+                <h3>{track.title}</h3>
+                <p>{track.summary}</p>
+              </div>
+              <span class="arrow" aria-hidden="true">→</span>
+            </a>
+          ))}
+        </div>
+      </section>
+    )}
+  </div>
+</BaseLayout>

@@ -1,0 +1,79 @@
+---
+import { site } from '../data/site';
+---
+
+<form class="contact-form" id="contact-form" novalidate>
+  <div class="form-row">
+    <label>
+      Name
+      <input type="text" name="name" autocomplete="name" required />
+    </label>
+    <label>
+      Email
+      <input type="email" name="email" autocomplete="email" required />
+    </label>
+  </div>
+  <label>
+    Message
+    <textarea name="message" rows="5" required></textarea>
+  </label>
+  <input type="checkbox" name="botcheck" tabindex="-1" autocomplete="off" aria-hidden="true" style="display:none" />
+  <button class="btn btn-primary" type="submit">Send message</button>
+  <p class="form-status" role="status" aria-live="polite"></p>
+  <p class="form-note">
+    Prefer email? <a href={`mailto:${site.email}`}>{site.email}</a>
+  </p>
+</form>
+
+<script define:vars={{ accessKey: site.web3formsKey, email: site.email }}>
+  const form = document.getElementById('contact-form');
+  const status = form?.querySelector('.form-status');
+
+  if (form && status) {
+    form.addEventListener('submit', async (event) => {
+      event.preventDefault();
+
+      if (!form.reportValidity()) {
+        return;
+      }
+
+      if (!accessKey || accessKey.includes('YOUR-WEB3FORMS')) {
+        status.textContent = `The form isn't configured yet — please email me at ${email}.`;
+        status.className = 'form-status error';
+        return;
+      }
+
+      const button = form.querySelector('button[type="submit"]');
+      button.disabled = true;
+      status.textContent = 'Sending…';
+      status.className = 'form-status';
+
+      try {
+        const response = await fetch('https://api.web3forms.com/submit', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+          body: JSON.stringify({
+            access_key: accessKey,
+            subject: 'Portfolio contact form',
+            ...Object.fromEntries(new FormData(form)),
+          }),
+        });
+        const result = await response.json();
+
+        if (result.success) {
+          form.reset();
+          status.textContent = 'Thanks — your message was sent. I’ll get back to you soon.';
+          status.className = 'form-status success';
+        } else {
+          status.textContent = `Something went wrong. Please email me at ${email}.`;
+          status.className = 'form-status error';
+        }
+      } catch {
+        status.textContent = `Something went wrong. Please email me at ${email}.`;
+        status.className = 'form-status error';
+      } finally {
+        button.disabled = false;
+      }
+    });
+  }
+</script>

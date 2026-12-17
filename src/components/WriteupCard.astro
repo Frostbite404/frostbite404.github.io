@@ -1,0 +1,31 @@
+---
+import { categoryBySlug } from '../data/categories';
+import { categoryFromId, formatDate, readingTime, writeupUrl, type Writeup } from '../lib/content';
+
+interface Props {
+  entry: Writeup;
+  showCategory?: boolean;
+}
+
+const { entry, showCategory = false } = Astro.props;
+const category = categoryBySlug[categoryFromId(entry)];
+const minutes = readingTime(entry);
+---
+
+<a class="writeup-card" href={writeupUrl(entry)}>
+  <div class="card-meta">
+    {showCategory && <span class="badge">{category.shortName}</span>}
+    <span>{formatDate(entry.data.date)}</span>
+  </div>
+  <h3>{entry.data.title}</h3>
+  <p>{entry.data.description}</p>
+  {entry.data.tags.length > 0 && (
+    <div class="tag-row">
+      {entry.data.tags.slice(0, 3).map((tag) => <span class="tag">{tag}</span>)}
+    </div>
+  )}
+  <div class="card-meta">
+    <span>{minutes} min read</span>
+    <span class="arrow" aria-hidden="true">→</span>
+  </div>
+</a>

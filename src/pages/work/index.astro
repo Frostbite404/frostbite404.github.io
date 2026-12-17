@@ -1,0 +1,37 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import CategoryCard from '../../components/CategoryCard.astro';
+import { categories } from '../../data/categories';
+import { categoryFromId, getWriteups } from '../../lib/content';
+
+const writeups = await getWriteups();
+const counts = Object.fromEntries(
+  categories.map((category) => [
+    category.slug,
+    writeups.filter((entry) => categoryFromId(entry) === category.slug).length,
+  ])
+);
+---
+
+<BaseLayout
+  title="Work"
+  description="Security notes and walkthroughs across web applications, Active Directory, cloud security, TryHackMe, CTF, and automotive systems."
+>
+  <div class="container">
+    <div class="page-head">
+      <p class="eyebrow">Notes</p>
+      <h1>Notes &amp; walkthroughs</h1>
+      <p>
+        Security notes and walkthroughs grouped by source and discipline - PortSwigger labs, TryHackMe rooms, CTF challenges, GOAD labs, cloud study, and more.
+      </p>
+    </div>
+
+    <section class="section" style="padding-top: 32px;">
+      <div class="card-grid two">
+        {categories.map((category) => (
+          <CategoryCard category={category} count={counts[category.slug]} />
+        ))}
+      </div>
+    </section>
+  </div>
+</BaseLayout>
